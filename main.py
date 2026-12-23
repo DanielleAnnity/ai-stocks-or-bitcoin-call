@@ -7,8 +7,9 @@ import os
 from pathlib import Path
 
 CALL = (
-    "Bitcoin will beat AI stocks over the next 12 months. "
-    "AI labs borrow in human years to buy machines that age in dog years."
+    "Bitcoin will beat AI stocks over the next 12 months: "
+    "AI giants borrow billions for chips that age in dog years, "
+    "while Bitcoin's 21 million coins never age a day."
 )
 LIMIT = 180
 
@@ -22,13 +23,25 @@ def publish(text: str) -> Path:
 
 
 def commits(line: str) -> bool:
-    """Names both sides, says which wins over 12 months, no hedge words, fits 180."""
+    """Names both sides, says which wins over 12 months, no hedge words, fits 180.
+
+    The call comes first and the reason after the colon, and the reason has to
+    weigh both sides (an AI clause and a Bitcoin clause), not just knock one.
+    """
     hedges = ("might", "may ", "could", "perhaps", "either")
-    has_sides = "AI stocks" in line and "Bitcoin" in line and "12 months" in line
-    return has_sides and " will beat " in line and not any(h in line for h in hedges) and len(line) <= LIMIT
+    call, sep, reason = line.partition(": ")
+    has_sides = "AI stocks" in call and "Bitcoin" in call and "12 months" in call
+    weighs_both = bool(sep) and "AI" in reason and "Bitcoin" in reason
+    return (
+        has_sides
+        and weighs_both
+        and " will beat " in call
+        and not any(h in line for h in hedges)
+        and len(line) <= LIMIT
+    )
 
 
 if __name__ == "__main__":
     if not commits(CALL):
-        raise SystemExit("the call must name both sides, pick one for 12 months and fit 180 characters")
+        raise SystemExit("the call must name both sides, pick one for 12 months, give a reason that weighs both, and fit 180 characters")
     publish(CALL)
